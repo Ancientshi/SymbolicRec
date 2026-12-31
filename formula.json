@@ -1,0 +1,15 @@
+{
+  "intercept": -0.0328196931773243,
+  "user": 4.251544299283556,
+  "item": 2.3811850469375053,
+  "smoothing": 50,
+  "clip": 3,
+  "penalty": 0.0001,
+  "source_weights": {
+    "KuaiRand": 0.25,
+    "Women": 0.25,
+    "Men": 0.25,
+    "Criteo": 0.25
+  },
+  "max_abs_gradient": 1.22183215151353e-14
+}
