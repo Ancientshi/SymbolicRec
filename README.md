@@ -6,9 +6,9 @@ SymbolicRec achieved higher AUC than both full-feature DeepFM and DCN-V2 on **Ta
 
 One equation turns past feedback from each target dataset into a probability of positive interaction. It combines the overall positive rate $q$ with the user and item lifts $U$ and $I$.
 
-$$
-\hat p = \sigma\left(\operatorname{logit}(q) - 0.03282 + 4.25154\,U + 2.38119\,I\right)
-$$
+```math
+\hat{p} = \sigma\left(\ln\frac{q}{1-q} - 0.03282 + 4.25154 U + 2.38119 I\right)
+```
 
 ## Results
 
@@ -43,7 +43,7 @@ $$
 </tbody>
 </table>
 
-**Bold** marks the best score in each row. DeepFM and DCN-V2 scores are five-seed means using all available structured features or just user and item IDs. Frappe uses a random split.
+**Bold** marks the best score in each row. DeepFM and DCN-V2 use the original [FuxiCTR 1.1.0](https://github.com/recsearch/FuxiCTR/tree/v1.1.0) implementations. We report five-seed means with all structured features or just user and item IDs. Frappe uses a random split.
 
 <a name="reproduce-the-results"></a>
 
