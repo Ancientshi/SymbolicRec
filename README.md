@@ -1,100 +1,52 @@
 # SymbolicRec
 
-**One fixed formula, six target datasets.** SymbolicRec predicts a binary outcome from three pairs of counts. The coefficients were fitted once on KuaiRand, Women, Men and Criteo, with equal weight for each source. This release evaluates the frozen formula on six other datasets.
+**Three fixed coefficients. Six datasets. No target-domain training.**
 
-Here **zero-shot** means no fitting, calibration or model selection on a target dataset. The formula uses historical feedback from that target. An unseen user or item contributes zero until it has a history.
+SymbolicRec achieved higher AUC than both full-feature DeepFM and DCN-V2 on **Taobao** and **MovieLens 1M**. On the other three chronological benchmarks, it trailed the stronger model by **less than 0.01 AUC**.
+
+One equation turns past feedback from each target dataset into a probability of positive interaction. It combines the overall positive rate $q$ with the user and item lifts $U$ and $I$.
+
+$$
+\hat p = \sigma\left(\operatorname{logit}(q) - 0.03282 + 4.25154\,U + 2.38119\,I\right)
+$$
 
 ## Results
 
-| Target | Test blocks | Test rows | Queries | AUC ↑ | LogLoss ↓ | NDCG@10 ↑ |
-|:--|--:|--:|--:|--:|--:|--:|
-| ZhihuRec | 12 | 569,962 | 152,692 | 0.630634 | 0.563735 | 0.306365 |
-| MIND-small | 10 | 616,422 | 25,968 | 0.719624 | 0.158391 | 0.395170 |
-| Taobao display ads | 10 | 442,182 | 22,633 | 0.622475 | 0.197268 | 0.168652 |
-| MovieLens 1M | 5 | 246,338 | 187,610 | 0.816379 | 0.432537 | 0.194484 |
-| MovieLens 100K | 5 | 24,288 | 18,295 | 0.749499 | 0.498453 | 0.207406 |
-| Frappe | 1 | 28,860 | 9,536 | 0.918524 | 0.392472 | 0.617037 |
+<table>
+<thead>
+<tr><th rowspan="2">Metric</th><th rowspan="2" align="left">Dataset</th><th rowspan="2">SymbolicRec<br>Zero-shot</th><th colspan="2">DeepFM</th><th colspan="2">DCN-V2</th></tr>
+<tr><th>Full</th><th>IDs only</th><th>Full</th><th>IDs only</th></tr>
+</thead>
+<tbody>
+<tr><th rowspan="6">AUC ↑</th><td>ZhihuRec</td><td align="right">0.63063</td><td align="right">0.61926</td><td align="right">0.56569</td><td align="right"><strong>0.63813</strong></td><td align="right">0.56666</td></tr>
+<tr><td>MIND-small</td><td align="right">0.71962</td><td align="right">0.70883</td><td align="right">0.58690</td><td align="right"><strong>0.72666</strong></td><td align="right">0.58686</td></tr>
+<tr><td>Taobao</td><td align="right"><strong>0.62248</strong></td><td align="right">0.61829</td><td align="right">0.58469</td><td align="right">0.61767</td><td align="right">0.58507</td></tr>
+<tr><td>MovieLens 1M</td><td align="right"><strong>0.81638</strong></td><td align="right">0.81401</td><td align="right">0.80732</td><td align="right">0.81498</td><td align="right">0.80745</td></tr>
+<tr><td>MovieLens 100K</td><td align="right">0.74950</td><td align="right"><strong>0.75873</strong></td><td align="right">0.74579</td><td align="right">0.75839</td><td align="right">0.74665</td></tr>
+<tr><td>Frappe</td><td align="right">0.91852</td><td align="right"><strong>0.98437</strong></td><td align="right">0.98200</td><td align="right">0.98408</td><td align="right">0.98175</td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="6">LogLoss ↓</th><td>ZhihuRec</td><td align="right">0.56374</td><td align="right">0.57546</td><td align="right">0.64338</td><td align="right"><strong>0.56178</strong></td><td align="right">0.70177</td></tr>
+<tr><td>MIND-small</td><td align="right"><strong>0.15839</strong></td><td align="right">0.16548</td><td align="right">0.18265</td><td align="right">0.15909</td><td align="right">0.18609</td></tr>
+<tr><td>Taobao</td><td align="right"><strong>0.19727</strong></td><td align="right">0.20144</td><td align="right">0.20056</td><td align="right">0.19891</td><td align="right">0.20096</td></tr>
+<tr><td>MovieLens 1M</td><td align="right">0.43254</td><td align="right">0.42674</td><td align="right">0.43286</td><td align="right"><strong>0.42501</strong></td><td align="right">0.43372</td></tr>
+<tr><td>MovieLens 100K</td><td align="right"><strong>0.49845</strong></td><td align="right">0.50469</td><td align="right">0.50620</td><td align="right">0.55794</td><td align="right">0.50821</td></tr>
+<tr><td>Frappe</td><td align="right">0.39247</td><td align="right">0.15931</td><td align="right">0.16583</td><td align="right"><strong>0.15842</strong></td><td align="right">0.16783</td></tr>
+</tbody>
+<tbody>
+<tr><th rowspan="6">Sampled<br>NDCG@10 ↑</th><td>ZhihuRec</td><td align="right">0.30636</td><td align="right"><strong>0.32232</strong></td><td align="right">0.09376</td><td align="right">0.31206</td><td align="right">0.08673</td></tr>
+<tr><td>MIND-small</td><td align="right">0.39517</td><td align="right">0.38966</td><td align="right">0.07575</td><td align="right"><strong>0.41983</strong></td><td align="right">0.07504</td></tr>
+<tr><td>Taobao</td><td align="right">0.16865</td><td align="right">0.17528</td><td align="right">0.09516</td><td align="right"><strong>0.19193</strong></td><td align="right">0.08191</td></tr>
+<tr><td>MovieLens 1M</td><td align="right"><strong>0.19448</strong></td><td align="right">0.12890</td><td align="right">0.10228</td><td align="right">0.13537</td><td align="right">0.10489</td></tr>
+<tr><td>MovieLens 100K</td><td align="right"><strong>0.20741</strong></td><td align="right">0.19680</td><td align="right">0.18980</td><td align="right">0.19795</td><td align="right">0.18818</td></tr>
+<tr><td>Frappe</td><td align="right">0.61704</td><td align="right"><strong>0.79290</strong></td><td align="right">0.77478</td><td align="right">0.79019</td><td align="right">0.77069</td></tr>
+</tbody>
+</table>
 
-[Full-precision summary](results/summary.csv) · [All 43 test blocks and candidate hashes](results/blocks.csv)
+**Bold** marks the best score in each row. DeepFM and DCN-V2 scores are five-seed means using all available structured features or just user and item IDs. Frappe uses a random split.
 
-Each metric is averaged equally over test blocks within a dataset. The targets cover clicks, binary movie ratings and app use. Frappe uses a random split with sampled negatives. Its scores should be interpreted separately from the chronological evaluations.
+<a name="reproduce-the-results"></a>
 
-## Try the formula
+[Formula](formula.py) · [Evaluation](evaluate.py) · [Data](DATA.md) · [Full results and standard deviations](results/comparison.csv)
 
-Let $N,H$ count all historical observations and available positives. For a user or item, let $n,h$ be the corresponding counts. At the start of a block, compute
-
-$$
-q = \frac{H+0.5}{N+1}, \qquad
-L(n,h) = \frac{1}{3}\operatorname{clip}\left(
-\operatorname{logit}\left(\frac{h+50q}{n+50}\right)-\operatorname{logit}(q),-3,3\right).
-$$
-
-The user and item lifts are $U=L(n_u,h_u)$ and $I=L(n_i,h_i)$. The predicted probability is
-
-$$
-\hat p = \sigma\left(\operatorname{logit}(q)-0.03282+4.25154\,U+2.38119\,I\right).
-$$
-
-[formula.py](formula.py) uses the full coefficients in [formula.json](formula.json). After installing the dependencies below, try a user with one positive in ten observations and an item with three positives in twenty.
-
-```python
-from formula import predict
-
-p = predict(total_n=1000, total_h=50, user_n=10, user_h=1, item_n=20, item_h=3)
-print(round(float(p), 6))  # 0.086149
-```
-
-## Reproduce the results
-
-Run commands from the repository root. To check that the archived block scores reproduce all six summaries, use only the Python standard library.
-
-```sh
-python3 verify.py
-```
-
-For a fresh evaluation, use Python 3.11 and install the CPU dependencies. Put the files for the targets you want to run in a local directory named `data/`. The scripts read local files only. Obtain the data from the providers under their respective terms.
-
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-mkdir -p data
-```
-
-| Target key | Source | Files directly under `data/` |
-|:--|:--|:--|
-| `ZhihuRec` | [THUIR ZhihuRec](https://github.com/THUIR/ZhihuRec-Dataset) | `inter_impression.csv.gz` or `inter_impression.csv` |
-| `MIND` | [Microsoft News](https://msnews.github.io/) · [archive version](https://huggingface.co/datasets/Recommenders/MIND/tree/2115068f457b577f93a268fffe22373e45727d89) | `MINDsmall_train.zip` containing `behaviors.tsv` |
-| `Taobao` | [Tianchi](https://tianchi.aliyun.com/dataset/56) · [copy used here](https://www.kaggle.com/datasets/pavansanagapati/ad-displayclick-data-on-taobaocom) | `raw_sample.csv` or `raw_sample.csv.zip` containing that CSV |
-| `1M` | [GroupLens MovieLens 1M](https://grouplens.org/datasets/movielens/1m/) | `ml-1m.zip` |
-| `100K` | [GroupLens MovieLens 100K](https://grouplens.org/datasets/movielens/100k/) | `ml-100k.zip` |
-| `Frappe` | [NFM fixed split](https://github.com/hexiangnan/neural_factorization_machine/tree/ca2a5d11b929816aa44c6e470e795af144608507/data/frappe) | `frappe.train.libfm` and `frappe.test.libfm` |
-
-```sh
-# Run just MovieLens 100K
-python evaluate.py --datasets 100K --out runs/100k --check
-
-# Run all six targets
-python evaluate.py --data data --out runs/all --check
-```
-
-Each run writes `blocks.csv` and `summary.csv` to the selected output directory. `--check` compares them with the archived results after scoring. It checks block IDs, counts and candidate hashes exactly and each metric to an absolute tolerance of $10^{-12}$. The reference tables remain unchanged.
-
-## Evaluation protocol
-
-- **ZhihuRec** uses the second group of users from the first 2,000,001 impression lines. The reader excludes users in the first group and any incomplete user at the cutoff. It keeps 999,944 impressions in 40 six-hour blocks and scores the final 12. A click enters history only after both the impression and click times have passed.
-- **MIND-small** keeps the first 1,499,964 candidate exposures in chronological order, preserving complete requests and seconds. **Taobao** keeps all impressions of users whose SplitMix64 hash is divisible by 20, yielding 1,328,519 rows. Both streams use 32 equal-duration blocks and score the last 10.
-- **MovieLens** drops three-star ratings, treats four and five stars as positive and one and two as negative, then forms 15 approximately equal blocks without splitting timestamps. A seeded 5% probe is permanently excluded from the first 10 blocks. The last five blocks are scored in order.
-- **Frappe** uses only the 202,027 training examples to compute counts, skips validation and scores the test split once. Only user and app IDs contribute to the score.
-
-For each chronological target, scoring uses only the history available before the current block. Counts are refreshed between blocks. AUC compares positive and negative rows within a block and gives half credit for ties. LogLoss uses natural logarithms.
-
-For sampled NDCG@10, each observed positive forms one query with 99 distinct other items drawn uniformly without replacement from the historical catalog. The random generator starts at seed 42 for each dataset. Only the observed positive is marked relevant. Tied ranks receive their average discount. The baseline and user term are constant within a query, so the positive item coefficient makes ranking depend only on the item lift. Candidate hashes cover the ordered, row-major array of 100 item IDs per query as little-endian 32-bit integers.
-
-## License
-
-SymbolicRec uses the [PolyForm Noncommercial License 1.0.0](LICENSE).
-
-You may study, reuse, modify, and share the code and your adaptations for noncommercial purposes. When sharing any part of the code, include the license text or its [official URL](https://polyformproject.org/licenses/noncommercial/1.0.0) and pass along any required notices.
-
-For commercial use outside the purposes permitted by the license, obtain separate permission from the rights holder.
+**Author** [Yunxiao Shi](https://github.com/Ancientshi) · [Yunxiao.Shi@anu.edu.au](mailto:Yunxiao.Shi@anu.edu.au) · [PolyForm Noncommercial 1.0.0](LICENSE)

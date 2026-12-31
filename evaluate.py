@@ -102,7 +102,7 @@ def main():
         try:
             rows = list(evaluate(name, args.data))
         except FileNotFoundError as error:
-            parser.error(f"{name}: missing {error.filename}. See the input table in README.md.")
+            parser.error(f"{name}: missing {error.filename}. See the input table in DATA.md.")
         blocks.extend(rows)
         result = summarize(name, rows)
         summary.append(result)
