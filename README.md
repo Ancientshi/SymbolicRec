@@ -43,10 +43,10 @@ One equation turns past feedback from each target dataset into a probability of 
 </tbody>
 </table>
 
-**Bold** marks the best score in each row. DeepFM and DCN-V2 use the original [FuxiCTR 1.1.0](https://github.com/recsearch/FuxiCTR/tree/v1.1.0) implementations. We report five-seed means with all structured features or just user and item IDs. Frappe uses a random split.
+**Bold** marks the best score in each row. [DeepFM](scripts/deepfm.py) and [DCN-V2](scripts/dcnv2.py) use the original [FuxiCTR 1.1.0](https://github.com/recsearch/FuxiCTR/tree/v1.1.0) implementations. We report five-seed means with the full feature set or just user and item IDs. Frappe uses a random split.
 
 <a name="reproduce-the-results"></a>
 
-[Formula](formula.py) · [Evaluation](evaluate.py) · [Data](DATA.md) · [Full results and standard deviations](results/comparison.csv)
+[Formula](symbolicrec/formula.py) · [Scripts](scripts/) · [Data and commands](DATA.md) · [Results and standard deviations](results/comparison.csv)
 
 **Author** [Yunxiao Shi](https://github.com/Ancientshi) · [Yunxiao.Shi@anu.edu.au](mailto:Yunxiao.Shi@anu.edu.au) · [PolyForm Noncommercial 1.0.0](LICENSE)

@@ -1,15 +1,11 @@
-"""Evaluate the frozen shared formula from local target files. No training is performed."""
+"""Shared metrics, candidate sampling and zero-shot evaluation."""
 
-import argparse
-import csv
 import hashlib
-from pathlib import Path
 
 import numpy as np
 
-from formula import lift, score
-from inputs import CLICK_LOGS, TARGETS, load
-from verify import RESULTS, summarize, verify
+from .formula import lift, score
+from .inputs import CLICK_LOGS, load
 
 
 def auc(y, scores):
@@ -76,44 +72,3 @@ def evaluate(name, data_dir):
         yield dict(dataset=name, block=d + shift, n=len(y), queries=len(pool), n_history=int(a),
                    auc=auc(y, z), logloss=float(np.logaddexp(0.0, (1.0 - 2.0 * y) * z).mean()),
                    ndcg10=ndcg10(item[pool]), pool_sha256=hashlib.sha256(pool).hexdigest())
-
-
-def write_csv(path, rows):
-    with path.open("w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, default=Path("data"), help="Directory of raw files")
-    parser.add_argument("--datasets", nargs="+", choices=TARGETS, default=TARGETS)
-    parser.add_argument("--out", type=Path, default=Path("runs"), help="Output directory")
-    parser.add_argument("--check", action="store_true", help="Compare with archived results")
-    args = parser.parse_args()
-    if args.out.resolve() == RESULTS:
-        parser.error("Choose an output directory separate from the reference results")
-    blocks, summary = [], []
-    print("Dataset      Blocks        AUC     LogLoss    NDCG@10", flush=True)
-    for name in TARGETS:
-        if name not in args.datasets:
-            continue
-        try:
-            rows = list(evaluate(name, args.data))
-        except FileNotFoundError as error:
-            parser.error(f"{name}: missing {error.filename}. See the input table in DATA.md.")
-        blocks.extend(rows)
-        result = summarize(name, rows)
-        summary.append(result)
-        print("{dataset:12} {blocks:6} {auc:10.6f} {logloss:11.6f} {ndcg10:10.6f}".format(**result),
-              flush=True)
-    args.out.mkdir(parents=True, exist_ok=True)
-    write_csv(args.out / "blocks.csv", blocks)
-    write_csv(args.out / "summary.csv", summary)
-    if args.check:
-        verify(args.out)
-
-
-if __name__ == "__main__":
-    main()
